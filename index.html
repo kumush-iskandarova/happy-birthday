@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>42 Yosh Muborak — Dadajon!</title>
+  <style>
+    :root {
+      --bg-0: #060911;
+      --bg-1: #0d1526;
+      --glass: rgba(16, 25, 45, 0.78);
+      --glass-border: rgba(246, 198, 103, 0.24);
+      --gold: #f6c667;
+      --gold-bright: #ffe6ab;
+      --gold-deep: #d48c24;
+      --ink: #f8fafc;
+      --muted: #9fb0c7;
+      --mood: #f6c667;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 18% 8%, rgba(246, 198, 103, 0.16), transparent 44%),
+        radial-gradient(ellipse at 86% 18%, rgba(56, 189, 248, 0.13), transparent 46%),
+        radial-gradient(ellipse at 50% 95%, rgba(245, 158, 11, 0.08), transparent 55%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 18px 80px;
+    }
+
+    /* Yuqori panel */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+      backdrop-filter: blur(14px);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--gold-bright);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .music-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 230, 171, 0.55);
+    }
+
+    .music-btn.playing {
+      background: linear-gradient(135deg, rgba(246, 198, 103, 0.24), rgba(212, 140, 36, 0.14));
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(246, 198, 103, 0.25);
+    }
+
+    /* Hero qismi */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 34px 22px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.52);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      opacity: 0.75;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 4.8vw, 3.1rem);
+      line-height: 1.16;
+      color: var(--gold-bright);
+      margin-bottom: 18px;
+      text-shadow: 0 6px 26px rgba(246, 198, 103, 0.18);
+    }
+
+    /* 42 medalyon */
+    .medallion-stage {
+      perspective: 950px;
+      display: flex;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .medallion {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 24px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(246, 198, 103, 0.18), rgba(11, 18, 34, 0.9));
+      border: 1px solid rgba(246, 198, 103, 0.42);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    .medallion:hover {
+      box-shadow: 0 18px 44px rgba(246, 198, 103, 0.24);
+    }
+
+    .num-42 {
+      font-size: clamp(2.5rem, 6.5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(180deg, #fff6d6 0%, var(--gold) 60%, var(--gold-deep) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldBreathe 4.2s ease-in-out infinite;
+    }
+
+    @keyframes goldBreathe {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(246, 198, 103, 0.24)); }
+      50% { filter: drop-shadow(0 0 20px rgba(246, 198, 103, 0.52)); }
+    }
+
+    .medallion-info {
+      text-align: left;
+    }
+
+    .medallion-kicker {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+    }
+
+    .medallion-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .lead-copy {
+      max-width: 610px;
+      margin: 0 auto 22px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .lead-copy strong {
+      color: var(--ink);
+    }
+
+    /* Sham sahnasi */
+    .candle-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(6, 10, 19, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .candle-tower {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .flame {
+      width: 14px;
+      height: 24px;
+      border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 75%, #ffffff, #ffc13b 62%, #ff5722 100%);
+      box-shadow: 0 0 22px rgba(255, 180, 50, 0.95);
+      transform-origin: bottom center;
+      animation: flickerSoft 1.05s infinite alternate ease-in-out;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .flame.blown {
+      opacity: 0;
+      transform: scale(0.15) translateY(-6px);
+      animation: none;
+    }
+
+    @keyframes flickerSoft {
+      0% { transform: rotate(-3deg) scale(1); }
+      50% { transform: rotate(3deg) scale(1.08, 0.94); }
+      100% { transform: rotate(-1.5deg) scale(0.96, 1.05); }
+    }
+
+    .wax {
+      width: 14px;
+      height: 42px;
+      border-radius: 6px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f6c667,
+        #f6c667 6px,
+        #d88227 6px,
+        #d88227 12px
+      );
+      margin-top: 2px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .candle-msg {
+      font-size: 0.92rem;
+      color: var(--gold-bright);
+      font-weight: 500;
+    }
+
+    /* Tugmalar */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffe5a3, var(--gold) 55%, var(--gold-deep));
+      color: #111625;
+      box-shadow: 0 8px 24px rgba(246, 198, 103, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* 3 ustunli grid — kompyuterda ham, telefonda ham tartibli */
+    .stats-row,
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box,
+    .pillar {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-box:hover,
+    .pillar:hover {
+      transform: translateY(-4px);
+      border-color: rgba(246, 198, 103, 0.48);
+    }
+
+    .stat-val {
+      font-size: clamp(1.1rem, 2.2vw, 1.48rem);
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .stat-txt {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pillar-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .pillar h3 {
+      font-size: 1.04rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .pillar p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Tilak tanlagich */
+    .wish-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-top: 3px solid var(--mood);
+      border-radius: 24px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      transition: border-color 0.35s ease;
+    }
+
+    .wish-card h2 {
+      font-size: 1.12rem;
+      color: var(--gold-bright);
+      margin-bottom: 14px;
+    }
+
+    .wish-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .wish-pill {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .wish-pill.active {
+      background: var(--mood);
+      color: #101522;
+      border-color: transparent;
+    }
+
+    .quote-panel {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(6, 10, 19, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .quote-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--mood);
+      margin-bottom: 6px;
+    }
+
+    .quote-body {
+      font-size: 1.02rem;
+    }
+
+    /* Yurakdagi tabrik */
+    .letter-card {
+      display: none;
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(246, 198, 103, 0.09);
+      border: 1px solid rgba(246, 198, 103, 0.3);
+      text-align: left;
+    }
+
+    .letter-card.open {
+      display: block;
+    }
+
+    .letter-author {
+      margin-top: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    /* Telefon ekranlari uchun kompyuter ko'rinishini saqlagan ixcham moslashuv */
+    @media (max-width: 680px) {
+      .page-wrap {
+        padding: 18px 10px 64px;
+      }
+
+      .hero-card {
+        padding: 22px 14px;
+        border-radius: 20px;
+      }
+
+      .medallion {
+        padding: 12px 16px;
+        gap: 12px;
+      }
+
+      .stats-row,
+      .pillars-grid {
+        gap: 8px;
+      }
+
+      .stat-box,
+      .pillar {
+        padding: 11px 9px;
+        border-radius: 14px;
+      }
+
+      .stat-val {
+        font-size: 0.88rem;
+      }
+
+      .stat-txt {
+        font-size: 0.72rem;
+        line-height: 1.35;
+      }
+
+      .pillar-tag {
+        font-size: 0.62rem;
+        letter-spacing: 0.03em;
+      }
+
+      .pillar h3 {
+        font-size: 0.82rem;
+        line-height: 1.25;
+      }
+
+      .pillar p {
+        font-size: 0.7rem;
+        line-height: 1.35;
+      }
+
+      button {
+        padding: 9px 12px;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* Animatsiyalar */
+    @keyframes smoothAppear {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-up {
+      animation: smoothAppear 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .spark {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: sparkBurst 940ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.15);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot,
+      .num-42,
+      .flame,
+      .fade-up,
+      .spark {
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      #starCanvas,
+      .music-btn,
+      .btn-group,
+      .wish-pills,
+      .spark {
+        display: none !important;
+      }
+
+      body {
+        background: #fff !important;
+        color: #111827 !important;
+      }
+
+      .hero-card,
+      .stat-box,
+      .pillar,
+      .wish-card,
+      .candle-box,
+      .quote-panel,
+      .letter-card {
+        background: #fff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+      }
+
+      .letter-card {
+        display: block !important;
+      }
+
+      h1,
+      .num-42,
+      .stat-val,
+      .pillar-tag,
+      .wish-card h2,
+      .letter-author {
+        color: #92400e !important;
+        -webkit-text-fill-color: #92400e !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starCanvas"></canvas>
+
+  <div class="page-wrap">
+    <header class="top-bar">
+      <div class="date-chip">
+        <span class="live-dot"></span>
+        <span>11-DEKABR • 42 YOSH</span>
+      </div>
+
+      <!-- MUSIQA TUGMASI QO'YILADIGAN JOY -->
+      <button class="music-btn" id="musicBtn" type="button" aria-pressed="false">
+        <span id="musicIcon">♪</span>
+        <span id="musicLabel">Musiqa: O‘chiq</span>
+      </button>
+    </header>
+
+    <section class="hero-card">
+      <h1>Tug‘ilgan Kuningiz Bilan, Dadajon!</h1>
+
+      <div class="medallion-stage">
+        <div class="medallion" id="medallion" title="Bosing — oltin uchqun!">
+          <div class="num-42">42</div>
+          <div class="medallion-info">
+            <div class="medallion-kicker">YOSH MUBORAK</div>
+            <div class="medallion-sub">41 + 1 = 42 yillik tajriba va mehr</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="lead-copy">
+        Siz bizning eng katta tayanchimiz, to‘g‘ri yo‘l ko‘rsatuvchimiz va uyimizning xotirjamligisiz.
+        <strong>42 yoshingiz</strong> muborak bo‘lsin, Dadajon!
+      </p>
+
+      <div class="candle-box">
+        <div class="candle-tower">
+          <div class="flame" id="flame"></div>
+          <div class="wax"></div>
+        </div>
+        <div class="candle-msg" id="candleMsg">
+          Sham yonmoqda — tilak niyat qilib, puflang!
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="blowBtn" type="button">Shamni puflash</button>
+        <button class="btn-secondary" id="letterBtn" type="button">YURAKDAGI TABRIKNI OCHISH</button>
+        <button class="btn-secondary" id="printBtn" type="button">Chop etish / PDF</button>
+      </div>
+
+      <div class="letter-card" id="letterCard">
+        <p>
+          Aziz Dadajon, bizga har doim to‘g‘ri yo‘l ko‘rsatganingiz, sabr qilganingiz va har qanday
+          vaziyatda suyanch bo‘lganingiz uchun sizdan behad minnatdormiz. 42 yoshingiz sizga sog‘lik,
+          xotirjamlik va eng chiroyli quvonchlarni olib kelsin. Biz sizni juda yaxshi ko‘ramiz!
+        </p>
+        <div class="letter-author">— Siz bilan faxrlanuvchi oilangiz</div>
+      </div>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val">42 Bahor</div>
+        <div class="stat-txt">Tajriba, sabr va matonat</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">15 300+ Tong</div>
+        <div class="stat-txt">Har biri mehnat va ibratga boy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">Eng Katta Tayanch</div>
+        <div class="stat-txt">Oilamizning mustahkam ustuni</div>
+      </div>
+    </section>
+
+    <section class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-tag">01 • SOG‘LIK</div>
+        <h3>Tetiklik va Kuch</h3>
+        <p>Umringiz uzoq, taningiz sog‘, har tongingiz yengil va quvnoq boshlansin.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-tag">02 • ISH VA REJA</div>
+        <h3>Omad va Baraka</h3>
+        <p>Mehnatlaringizning rohatini ko‘ring, har bir qadamingizda fayz bo‘lsin.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-tag">03 • QUVONCH</div>
+        <h3>Oilaviy Baxt</h3>
+        <p>Yaxshi kunlar, samimiy suhbatlar va uydagi ahillik doim davom etsin.</p>
+      </div>
+    </section>
+
+    <section class="wish-card" id="wishCard">
+      <h2>Bugungi kun uchun Dadajonga tilak tanlang</h2>
+      <div class="wish-pills">
+        <button class="wish-pill" data-wish="rest" type="button">Dam olish</button>
+        <button class="wish-pill" data-wish="luck" type="button">Yangi omad</button>
+        <button class="wish-pill active" data-wish="talk" type="button">Kechki suhbat</button>
+      </div>
+
+      <div class="quote-panel">
+        <div class="quote-label" id="quoteLabel">03 • QUVONCH VA SUHBAT</div>
+        <p class="quote-body fade-up" id="quoteBody">
+          “Kechki dasturxon atrofida sizning samimiy kulgingiz va chiroyli hikoyalaringizni eshitish eng katta quvonch.”
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 1. Mayin yulduzli osmon va oltin zarralar
+    const canvas = document.getElementById("starCanvas");
+    const ctx = canvas.getContext("2d");
+    let dots = [];
+
+    function setupCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(72, Math.floor((canvas.width * canvas.height) / 20000));
+      dots = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.14 - Math.random() * 0.22,
+        alpha: 0.2 + Math.random() * 0.48
+      }));
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const d of dots) {
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.y < -10) d.y = canvas.height + 10;
+        if (d.x < -10) d.x = canvas.width + 10;
+        if (d.x > canvas.width + 10) d.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(246, 198, 103, ${d.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener("resize", setupCanvas);
+    setupCanvas();
+    animateCanvas();
+
+    // === 2. MUSIQA QO'YILADIGAN JOY ("Happy Birthday") ===
+    // Agar o'zingizning MP3 faylingiz bo'lsa, shu yerga qo'yishingiz mumkin:
+    // Masalan: const customAudio = new Audio("happy-birthday.mp3"); customAudio.loop = true;
+    const HappyBirthdayPlayer = (() => {
+      let audioCtx = null;
+      let timerId = null;
+      let isPlaying = false;
+      let stepIndex = 0;
+
+      const N = {
+        G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25,
+        D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+      };
+
+      const melody = [
+        [N.G4, 0.34], [N.G4, 0.18], [N.A4, 0.52], [N.G4, 0.52], [N.C5, 0.52], [N.B4, 0.85],
+        [N.G4, 0.34], [N.G4, 0.18], [N.A4, 0.52], [N.G4, 0.52], [N.D5, 0.52], [N.C5, 0.88],
+        [N.G4, 0.34], [N.G4, 0.18], [N.G5, 0.52], [N.E5, 0.52], [N.C5, 0.52], [N.B4, 0.52], [N.A4, 0.78],
+        [N.F5, 0.34], [N.F5, 0.18], [N.E5, 0.52], [N.C5, 0.52], [N.D5, 0.52], [N.C5, 1.05]
+      ];
+
+      function ensureContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, duration) {
+        if (!audioCtx || !isPlaying) return;
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overGain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.exponentialRampToValueAtTime(0.03, now + 0.02);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.7);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        gain.connect(audioCtx.destination);
+        overGain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 0.03);
+        overtone.stop(now + duration + 0.03);
+      }
+
+      function scheduleNext() {
+        if (!isPlaying) return;
+        const [freq, dur] = melody[stepIndex];
+        playTone(freq, dur);
+
+        stepIndex = (stepIndex + 1) % melody.length;
+        const pauseMs = stepIndex === 0 ? (dur + 0.9) * 1000 : (dur + 0.06) * 1000;
+        timerId = setTimeout(scheduleNext, pauseMs);
+      }
+
+      function start() {
+        ensureContext();
+        if (isPlaying) return;
+        isPlaying = true;
+        scheduleNext();
+      }
+
+      function stop() {
+        isPlaying = false;
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function toggle() {
+        if (isPlaying) {
+          stop();
+          return false;
+        } else {
+          start();
+          return true;
+        }
+      }
+
+      return { toggle, start, stop, get playing() { return isPlaying; } };
+    })();
+
+    const musicBtn = document.getElementById("musicBtn");
+    const musicLabel = document.getElementById("musicLabel");
+
+    musicBtn.addEventListener("click", () => {
+      const playing = HappyBirthdayPlayer.toggle();
+      musicBtn.classList.toggle("playing", playing);
+      musicBtn.setAttribute("aria-pressed", String(playing));
+      musicLabel.textContent = playing
+        ? "Musiqa: Happy Birthday"
+        : "Musiqa: O‘chiq";
+    });
+
+    // 3. Konfetti / uchqun effekti
+    function spawnSparks(x, y, total = 34) {
+      const colors = ["#f6c667", "#ffe6ab", "#ffffff", "#38bdf8", "#fb923c"];
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement("span");
+        el.className = "spark";
+        const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.3;
+        const dist = 75 + Math.random() * 155;
+
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.background = colors[i % colors.length];
+        el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--dy", `${Math.sin(angle) * dist - 40}px`);
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 960);
+      }
+    }
+
+    // 4. 42 medalyon interaktivligi
+    const medallion = document.getElementById("medallion");
+    medallion.addEventListener("mousemove", (e) => {
+      const r = medallion.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -10;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 12;
+      medallion.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+    });
+
+    medallion.addEventListener("mouseleave", () => {
+      medallion.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+    medallion.addEventListener("click", (e) => {
+      spawnSparks(e.clientX, e.clientY, 24);
+    });
+
+    // 5. Sham puflash + musiqa
+    const flame = document.getElementById("flame");
+    const candleMsg = document.getElementById("candleMsg");
+    const blowBtn = document.getElementById("blowBtn");
+    let isBlown = false;
+
+    blowBtn.addEventListener("click", (e) => {
+      const r = blowBtn.getBoundingClientRect();
+      const cx = e.clientX || r.left + r.width / 2;
+      const cy = e.clientY || r.top + r.height / 2;
+
+      isBlown = !isBlown;
+      flame.classList.toggle("blown", isBlown);
+
+      if (isBlown) {
+        candleMsg.textContent = "Shamlar puflandi — Tilagingiz albatta ro‘yobga chiqsin, Dadajon!";
+        blowBtn.textContent = "Shamni qayta yoqish";
+        spawnSparks(cx, cy, 40);
+        if (!HappyBirthdayPlayer.playing) {
+          HappyBirthdayPlayer.start();
+          musicBtn.classList.add("playing");
+          musicBtn.setAttribute("aria-pressed", "true");
+          musicLabel.textContent = "Musiqa: Happy Birthday";
+        }
+      } else {
+        candleMsg.textContent = "Sham yonmoqda — tilak niyat qilib, puflang!";
+        blowBtn.textContent = "Shamni puflash";
+      }
+    });
+
+    // 6. Yurakdagi tabrik
+    const letterBtn = document.getElementById("letterBtn");
+    const letterCard = document.getElementById("letterCard");
+
+    letterBtn.addEventListener("click", () => {
+      const open = !letterCard.classList.contains("open");
+      letterCard.classList.toggle("open", open);
+      if (open) {
+        letterCard.classList.remove("fade-up");
+        void letterCard.offsetWidth;
+        letterCard.classList.add("fade-up");
+        letterBtn.textContent = "TABRIKNI YOPISH";
+      } else {
+        letterBtn.textContent = "YURAKDAGI TABRIKNI OCHISH";
+      }
+    });
+
+    // 7. Silliq tilak almashtirish
+    const wishMap = {
+      rest: {
+        label: "01 • HORDIQ VA XOTIRJAMLIK",
+        quote: "Bugun barcha yumushlarni bir chetga surib, mazza qilib hordiq chiqarishingizni tilaymiz.",
+        accent: "#38bdf8"
+      },
+      luck: {
+        label: "02 • YANGI MARRA VA BARAKA",
+        quote: "Har bir yangi rejangiz oson va barakali amalga oshsin, omad doim yo‘ldoshingiz bo‘lsin!",
+        accent: "#f6c667"
+      },
+      talk: {
+        label: "03 • QUVONCH VA SUHBAT",
+        quote: "Kechki dasturxon atrofida sizning samimiy kulgingiz va chiroyli hikoyalaringizni eshitish eng katta quvonch.",
+        accent: "#fbbf24"
+      }
+    };
+
+    const wishCard = document.getElementById("wishCard");
+    const quoteLabel = document.getElementById("quoteLabel");
+    const quoteBody = document.getElementById("quoteBody");
+    const wishPills = document.querySelectorAll(".wish-pill");
+
+    wishPills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = wishMap[btn.dataset.wish];
+        if (!item) return;
+
+        wishPills.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        wishCard.style.setProperty("--mood", item.accent);
+        quoteLabel.textContent = item.label;
+
+        quoteBody.classList.remove("fade-up");
+        void quoteBody.offsetWidth;
+        quoteBody.textContent = `“${item.quote}”`;
+        quoteBody.classList.add("fade-up");
+      });
+    });
+
+    // 8. Chop etish / PDF
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>
